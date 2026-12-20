@@ -1,6 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { ReviewPoint } from "@/services/games/review";
+import { findTurningPoint } from "@/services/games/turning-point";
+import { TurningPointPractice } from "./turning-point";
+const formatScore = (score: number) =>
+  Math.abs(score) >= 990
+    ? `Mate · ${score > 0 ? "brancas" : "pretas"}`
+    : `${score.toFixed(2)} peões`;
+const formatDelta = (delta: number) =>
+  Math.abs(delta) >= 990 ? "mate" : delta.toFixed(2);
 export function GameReview({
   initialFen,
   pgn,
@@ -15,16 +23,32 @@ export function GameReview({
   const worker = useRef<Worker | null>(null);
   const [points, setPoints] = useState<ReviewPoint[]>([]),
     [busy, setBusy] = useState(false),
-    [message, setMessage] = useState("");
-  useEffect(() => () => worker.current?.terminate(), [initialFen, pgn]);
+    [message, setMessage] = useState(""),
+    [finished, setFinished] = useState(false);
+  useEffect(
+    () => () => {
+      worker.current?.terminate();
+      worker.current = null;
+    },
+    [initialFen, pgn],
+  );
   const run = () => {
     worker.current?.terminate();
     setPoints([]);
+    setFinished(false);
     setBusy(true);
     setMessage("Analisando posições comparáveis…");
-    const next = new Worker(
-      new URL("../workers/review.worker.ts", import.meta.url),
-    );
+    let next: Worker;
+    try {
+      next = new Worker(
+        new URL("../workers/review.worker.ts", import.meta.url),
+      );
+    } catch {
+      worker.current = null;
+      setBusy(false);
+      setMessage("A análise local não está disponível neste navegador.");
+      return;
+    }
     worker.current = next;
     next.onmessage = (
       event: MessageEvent<{
@@ -42,12 +66,14 @@ export function GameReview({
       }
       if (event.data.done || event.data.error) {
         setBusy(false);
+        setFinished(Boolean(event.data.done));
         setMessage(event.data.error ?? "Revisão concluída.");
         next.terminate();
         worker.current = null;
       }
     };
     next.onerror = () => {
+      if (worker.current !== next) return;
       next.terminate();
       worker.current = null;
       setBusy(false);
@@ -55,6 +81,7 @@ export function GameReview({
     };
     next.postMessage({ initialFen, pgn });
   };
+  const turningPoint = finished ? findTurningPoint(points) : null;
   const biggest = points
     .slice(1)
     .map((point, i) => ({ point, delta: point.score - points[i].score }))
@@ -62,14 +89,14 @@ export function GameReview({
     .slice(0, 5);
   return (
     <section className="panel review-analysis">
-      <h2 className="section-title">Revisão calculada</h2>
+      <h2 className="section-title">Onde a partida virou?</h2>
       <p className="description">
-        Perspectiva fixa: valores positivos favorecem as brancas. Motor
-        heurístico, profundidade 2, até 150 ms por posição. Sem precisão ou
-        rótulos de erro inventados.
+        Volte a uma decisão importante e experimente outro lance. A análise é
+        local e indicativa: busca principal de até duas meias-jogadas, com
+        orçamento de 150 ms por posição.
       </p>
       <button disabled={busy || disabled || !pgn} onClick={run}>
-        Calcular revisão
+        {finished ? "Recalcular revisão" : "Calcular revisão"}
       </button>
       {busy && (
         <button
@@ -83,11 +110,29 @@ export function GameReview({
           Cancelar revisão
         </button>
       )}
+      {disabled && !busy && (
+        <p className="description">Pause ou termine a partida para analisar.</p>
+      )}
       <p role="status" className="description">
         {message}
       </p>
+      {turningPoint && (
+        <TurningPointPractice
+          moment={turningPoint}
+          initialFen={initialFen}
+          pgn={pgn}
+          onNavigate={onNavigate}
+        />
+      )}
+      {finished && !turningPoint && (
+        <p className="description">
+          O motor não encontrou uma virada clara nas posições que conseguiu
+          comparar. Você ainda pode explorar a revisão abaixo.
+        </p>
+      )}
       {points.length > 0 && (
-        <>
+        <details className="review-technical">
+          <summary>Ver gráfico e análise completa</summary>
           <svg
             className="chart"
             viewBox="0 0 600 140"
@@ -114,8 +159,8 @@ export function GameReview({
           <div className="review-points">
             {biggest.map(({ point, delta }) => (
               <button key={point.ply} onClick={() => onNavigate(point.ply)}>
-                {point.ply}ª meia-jogada · Δ {delta.toFixed(2)} ·{" "}
-                {point.score.toFixed(2)} peões
+                {point.ply}ª meia-jogada · Δ {formatDelta(delta)} ·{" "}
+                {formatScore(point.score)}
               </button>
             ))}
           </div>
@@ -142,7 +187,7 @@ export function GameReview({
                       </td>
                       <td>{p.san ?? "Final"}</td>
                       <td>{p.suggested ?? "—"}</td>
-                      <td>{p.score.toFixed(2)}</td>
+                      <td>{formatScore(p.score)}</td>
                       <td>
                         {p.pv.join(" · ")}
                         <br />
@@ -154,7 +199,7 @@ export function GameReview({
               </table>
             </div>
           </details>
-        </>
+        </details>
       )}
     </section>
   );

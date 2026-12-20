@@ -1464,3 +1464,43 @@ footer i {
     display: none;
   }
 }
+
+.turning-point {
+  display: grid;
+  grid-template-columns: minmax(0, 350px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(14px, 3vw, 30px);
+  margin-block: 16px;
+  padding: clamp(12px, 2.4vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(197, 165, 111, .06);
+}
+.turning-board .board-2d {
+  width: 100%;
+  max-width: 350px;
+  top: auto;
+  transform: none;
+}
+.turning-coach { min-width: 0; }
+.turning-coach .eyebrow { margin-top: 0; }
+.turning-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 10px;
+}
+.turning-actions button { min-height: 44px; }
+.turning-actions button[aria-pressed="true"] { border-color: #c5a56f; }
+.turning-explanation dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  margin-block: 14px;
+}
+.turning-explanation dt { font-size: .8rem; color: var(--muted); }
+.turning-explanation dd { margin: 0; color: var(--text); font-size: 1.2rem; }
+.review-technical { margin-top: 16px; }
+@media (max-width: 720px) {
+  .turning-point { grid-template-columns: minmax(0, 1fr); }
+}

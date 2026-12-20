@@ -11,6 +11,7 @@ A evolução mais recente inclui animações, temas, relógios com incremento, r
 ## O que funciona
 
 - Tabuleiro procedural Three.js / React Three Fiber: peças esculpidas com curvas suaves, marfim/ébano, madeira, moldura arredondada, coordenadas, iluminação e reflexos de estúdio, sombras suaves, órbita, zoom, inversão, vista superior e perfis gráficos. Alternativa 2D com controles de teclado e fallback sem WebGL.
+- **Onde a partida virou?** Calcule a revisão na arena depois de pausar ou terminar uma partida. O treino abre a posição anterior a uma grande mudança detectada pelo motor, permite tentar um lance e compara a jogada original com a sugestão. O replay e o resultado originais permanecem intactos.
 - Humano × IA, IA × IA e dois jogadores. Regras oficiais de movimento, roque, en passant, quatro promoções, xeque-mate, empates, relógios, desfazer/refazer, FEN e PGN.
 - Negamax com alpha-beta, aprofundamento iterativo, quiescência, ordenação e tabela de transposição sensível ao histórico. MCTS/PUCT com máscara de ações legais e policy/value neural.
 - CNN residual TensorFlow.js com presets Tiny, Standard e Research. Treinamento por Adam, losses calculadas, replay limitado, separação por partida, checkpoints com pesos/otimizador/hash SHA-256 e retomada consistente.

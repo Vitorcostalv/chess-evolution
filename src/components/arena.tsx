@@ -336,6 +336,8 @@ export function Arena() {
       </section>
       <div className="arena-layout">
         <section
+          id="arena-board"
+          tabIndex={-1}
           className="board-section"
           data-transition={s.visualPending ? "true" : "false"}
         >
@@ -1049,7 +1051,11 @@ export function Arena() {
         key={`${s.gameId}:${s.pgn}`}
         initialFen={s.initialFen}
         pgn={s.pgn}
-        onNavigate={navigate}
+        onNavigate={(ply) => {
+          setPlayingReplay(false);
+          navigate(ply);
+          document.getElementById("arena-board")?.focus();
+        }}
         disabled={labBusy || s.running}
       />
       <div className="fen-row">

@@ -97,6 +97,7 @@ test("animated local game, increment clock, mate, replay and worker review prese
   await expect(
     page.getByText("Revisão concluída.", { exact: true }),
   ).toBeVisible({ timeout: 60000 });
+  await page.getByText("Ver gráfico e análise completa").click();
   await page.getByText("Jogada feita, sugestão e linhas calculadas").click();
   await expect(page.locator(".review-analysis tbody tr")).toHaveCount(5);
   await page.screenshot({
