@@ -6,7 +6,7 @@ Xadrez 3D com motor heurístico, MCTS e um laboratório neural real no navegador
 
 ![Arena 3D](docs/assets/arena-desktop.png)
 
-A evolução mais recente inclui animações, temas, relógios com incremento, replay, revisão calculada, exercícios e comparação de gerações. Veja o [relatório de evolução](docs/EVOLUTION_REPORT.md) para os testes e as capturas do build local. A publicação do código no GitHub foi autorizada em 10 de outubro de 2026; a implantação dessa versão na Vercel não foi verificada nesta etapa.
+A evolução mais recente inclui animações, temas, relógios com incremento, replay, revisão calculada, exercícios e comparação de gerações. Veja o [relatório de evolução](docs/EVOLUTION_REPORT.md) para os testes e as capturas do build local. As evidências nesse relatório são de builds locais; confirme a implantação atual antes de atribuir todas as funções à demonstração.
 
 ## O que funciona
 
@@ -26,13 +26,16 @@ Veja a [lista completa de funcionalidades e resumão do projeto](docs/FEATURES.m
 Node.js 22 ou superior. Não é preciso configurar variáveis para o modo local.
 
 ```bash
-npm install
+git clone https://github.com/Vitorcostalv/chess-evolution.git
+cd chess-evolution
+npm ci
 npm run dev
 ```
 
 Abra `http://localhost:3000`.
 
 ```bash
+npm run db:generate
 npm run lint
 npm run typecheck
 npm test
@@ -43,6 +46,15 @@ npm start
 ```
 
 O build gera o cliente Prisma; não se conecta a um banco nem aplica migrações. As fontes são locais e o modelo não baixa pesos de terceiros.
+
+## Comece pelo que quer fazer
+
+- **Jogar:** na Arena, escolha Humano × IA ou dois jogadores, selecione 2D/3D e inicie uma partida.
+- **Analisar uma posição:** em Posições, cole uma FEN e use a análise. FEN é uma posição, não o histórico completo de uma partida.
+- **Revisar uma partida:** em Partidas, importe um PGN (arquivo ou texto) ou abra uma partida salva. Use os controles de replay e revisão. Grave os lances na partida física para ter o histórico completo.
+- **Mudar de aparelho:** antes de limpar dados do navegador, trocar de origem, reinstalar ou mudar de celular, exporte os PGNs em Partidas e checkpoints JSON em Modelos. Importe no destino e confira a cópia. Não há sincronização automática entre dispositivos.
+
+Para rotinas de manutenção, diagnóstico do modo 3D, dados locais e hospedagem, veja [Manutenção](docs/MAINTENANCE.md).
 
 ## Primeiro experimento
 
@@ -69,7 +81,7 @@ Partidas interrompidas pelo limite de jogadas são **empates adjudicados**, expl
 
 ## Privacidade e limites
 
-Os dados locais pertencem à origem do site e ao navegador. Exportar é necessário para transferir **pesos** para outro dispositivo. A sessão remota opcional é uma identidade privada desse navegador, não um login entre dispositivos. O treinamento distribuído e WebGPU não estão habilitados. Veja o relatório antes de interpretar métricas ou resultados.
+Os dados locais pertencem à origem do site e ao navegador. Exportar é necessário para transferir **partidas (PGN) e pesos (checkpoints JSON)** para outro dispositivo. As exportações não representam uma cópia integral das preferências, experimentos e outros dados locais. A sessão remota opcional é uma identidade privada desse navegador, não um login entre dispositivos. O treinamento distribuído e WebGPU não estão habilitados. Veja o relatório antes de interpretar métricas ou resultados.
 
 ## Stack
 

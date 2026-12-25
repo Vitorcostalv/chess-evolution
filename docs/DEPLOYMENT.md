@@ -2,13 +2,9 @@
 
 ## Vercel
 
-O projeto é Next.js App Router. Install `npm install` / build `npm run build`, pasta raiz do repositório e Node.js 22+. Fontes e workers entram no build. Não configure `DATABASE_URL` se quiser apenas o modo local.
+O projeto é Next.js App Router. Instalação `npm ci` / build `npm run build`, pasta raiz do repositório e Node.js 22+. Fontes e workers entram no build. Não configure `DATABASE_URL` se quiser apenas o modo local.
 
-```bash
-gh repo create Vitorcostalv/chess-evolution --public --source . --remote origin --push
-vercel link --yes --project chess-evolution --scope vitorcostalvs-projects
-vercel --prod --yes --scope vitorcostalvs-projects
-```
+O repositório e o projeto de hospedagem já existem. Para manutenção, use o clone existente ou clone o GitHub e vincule ao projeto correto com `vercel link`, conferindo a conta e a seleção. Não recrie o repositório nem altere visibilidade. Valide a versão em preview e só publique produção quando desejar liberar a mudança; confira o plano antes de provisionar recursos.
 
 A integração Git conecta `main` à produção e branches a previews. URL canônica: **https://chess-evolution.vercel.app**. Consulte `/api/health`: armazenamento IndexedDB e treino browser-workers são explícitos. `/api/remote/status` informa se backup remoto está configurado.
 
